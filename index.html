@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="te">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#18794e">
+  <meta name="description" content="Solasa Bazar monthly village grocery delivery">
+  <title>సోలస బజార్</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=7">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">సో</div>
+        <div>
+          <strong>సోలస బజార్</strong>
+          <small>మీ గ్రామీణ నెలసరి అంగడి</small>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-button" id="languageButton" type="button" aria-label="Switch language">తె / En</button>
+        <button class="account-button" id="accountButton" type="button">లాగిన్</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="page active" id="shopPage">
+        <div class="hero">
+          <p class="eyebrow">నేరుగా మీ ఇంటికే</p>
+          <h1>నెలసరి సరుకులు<br>పట్టణ ధరలకే</h1>
+          <button class="phone-link" id="heroCall" type="button">📞 7780216988</button>
+        </div>
+
+        <section class="section">
+          <div class="section-heading">
+            <div><p class="eyebrow">మొత్తం కుటుంబం కోసం</p><h2>నెలసరి కిట్స్</h2></div>
+          </div>
+          <div class="kit-grid" id="kits"></div>
+        </section>
+
+        <section class="repeat-card">
+          <div class="repeat-icon">↻</div>
+          <div><strong>గత నెల ఆర్డర్ మళ్లీ?</strong><small>మీ 2025 కటకల జాబితాను గుర్తుంచుకున్నాం</small></div>
+          <button id="repeatOrder" type="button">మళ్లీ ఆర్డర్</button>
+        </section>
+
+        <section class="section">
+          <div class="section-heading"><h2>సరుకులు</h2></div>
+          <div class="categories" id="categories"></div>
+          <div class="product-grid" id="products"></div>
+        </section>
+
+        <section class="phone-order">
+          <strong>ఫోన్లో చెప్పాలనుకుంటున్నారా?</strong>
+          <p>సరుకుల లిస్ట్ ఫోటో పంపండి లేదా నేరుగా కాల్ చేయండి.</p>
+          <div>
+            <a href="https://wa.me/917780216988" target="_blank" rel="noreferrer">WhatsApp</a>
+            <a href="tel:+917780216988">కాల్ చేయండి</a>
+          </div>
+        </section>
+      </section>
+
+      <section class="page" id="cartPage">
+        <div class="page-title"><p class="eyebrow">మీ ఎంపికలు</p><h1>కార్ట్</h1></div>
+        <div id="cartItems"></div>
+        <div class="cart-summary" id="cartSummary"></div>
+      </section>
+
+      <section class="page" id="ordersPage">
+        <div class="page-title"><p class="eyebrow">చరిత్ర & బిల్లులు</p><h1>నా ఆర్డర్లు</h1></div>
+        <div id="ordersList"></div>
+      </section>
+
+      <section class="page" id="accountPage">
+        <div class="page-title"><p class="eyebrow">సోలస బజార్</p><h1>నా ఖాతా</h1></div>
+        <div id="accountContent"></div>
+      </section>
+
+      <section class="page" id="adminPage">
+        <div class="admin-head">
+          <div><p class="eyebrow">నిర్వాహక మండలి</p><h1>అడ్మిన్ ప్యానెల్</h1></div>
+          <button id="adminLogout" type="button">లాగౌట్</button>
+        </div>
+        <div class="admin-tabs" id="adminTabs">
+          <button class="active" data-admin-tab="dashboard" type="button">డాష్‌బోర్డ్</button>
+          <button data-admin-tab="products" type="button">సరుకులు</button>
+          <button data-admin-tab="orders" type="button">ఆర్డర్లు</button>
+          <button data-admin-tab="payments" type="button">చెల్లింపులు</button>
+        </div>
+        <div class="admin-content" id="adminContent"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item active" data-page="shop" type="button"><span>⌂</span><small>అంగడి</small></button>
+      <button class="nav-item" data-page="cart" type="button"><span>🛒<b id="cartCount">0</b></span><small>కార్ట్</small></button>
+      <button class="nav-item" data-page="orders" type="button"><span>▤</span><small>ఆర్డర్లు</small></button>
+      <button class="nav-item" data-page="account" type="button"><span>👤</span><small>ఖాతా</small></button>
+    </nav>
+  </div>
+  <div class="modal-backdrop" id="loginModal" aria-hidden="true">
+    <div class="login-modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+      <button class="modal-close" id="closeLogin" type="button" aria-label="Close">×</button>
+      <div class="login-brand">సో</div>
+      <h2 id="loginTitle">సోలస బజార్ లాగిన్</h2>
+      <p>కస్టమర్ లేదా అడ్మిన్‌ను ఎంచుకోండి</p>
+      <div class="role-tabs">
+        <button class="active" data-role="customer" type="button">కస్టమర్</button>
+        <button data-role="admin" type="button">అడ్మిన్</button>
+      </div>
+      <form id="loginForm">
+        <label id="loginIdentityLabel">మొబైల్ నెంబర్</label>
+        <input id="loginIdentity" required inputmode="tel" autocomplete="username" placeholder="9876543210">
+        <label id="loginPasswordLabel" class="optional-password">పాస్‌వర్డ్</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Customer demo">
+        <button class="login-submit" type="submit">లాగిన్ / కొనసాగించండి</button>
+      </form>
+      <small class="demo-note">Admin login: Account name <strong>admin</strong> · Password <strong>M@he$h#050908</strong></small>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js?v=7"></script>
+</body>
+</html>
