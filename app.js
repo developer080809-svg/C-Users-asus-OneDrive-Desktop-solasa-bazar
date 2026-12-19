@@ -79,11 +79,19 @@ function renderProducts(){
   document.getElementById("products").innerHTML=list.length?list.map(p=>{
     const cfg=quantityConfig(p),chosen=selected[p.id]??Math.min(p.qty[0],cfg.max);
     const name=language==="en"?p.en:p.name;
+    const maxLabel=/^l$/i.test(p.unit)?`${Number(cfg.max)} L`:`${Number(cfg.max)} kg`;
+    const fill=Math.max(0,Math.min(100,(chosen/cfg.max)*100));
     return `<article class="product"><div class="product-emoji">${photoHTML(p)}</div><h3>${p.name}</h3>
       <div class="product-meta">${language==="en"?p.en:p.category}</div>
       <div class="quantity-scale"><button onclick="changeQuantity('${p.id}',-${cfg.step})" type="button" aria-label="Decrease quantity">−</button>
-      <div class="adjustment-bar"><input type="range" min="${cfg.min}" max="${cfg.max}" step="${cfg.step}" value="${chosen}" oninput="setBarQuantity('${p.id}',Number(this.value))" aria-label="${name} quantity">${quantityEntry(p,chosen)}</div>
-      <button onclick="changeQuantity('${p.id}',${cfg.step})" type="button" aria-label="Increase quantity">+</button><div class="quantity-value">${formatQuantity(chosen,p)} · adjust in ${/^l$/i.test(p.unit)?"250 ml":"50 g"} steps</div></div>
+      <div class="quantity-scaling" id="quantity-scaling-${p.id}">
+        <div class="quantity-scale-header"><span>0</span><strong id="quantity-status-${p.id}">${formatQuantity(chosen,p)}</strong><span>${maxLabel}</span></div>
+        <input class="quantity-range" type="range" min="${cfg.min}" max="${cfg.max}" step="${cfg.step}" value="${chosen}" style="--fill:${fill}%"
+          oninput="setBarQuantity('${p.id}',Number(this.value))" aria-label="${name} quantity">
+        <div class="quantity-scale-footer"><span id="quantity-percent-${p.id}">${Math.round(fill)}%</span><span id="quantity-readout-${p.id}">${formatQuantity(chosen,p)}</span><span>${maxLabel}</span></div>
+        ${quantityEntry(p,chosen)}
+      </div>
+      <button onclick="changeQuantity('${p.id}',${cfg.step})" type="button" aria-label="Increase quantity">+</button></div>
       <div class="product-price"><strong>${money(Math.round(productPrice(p,chosen)))}</strong><button onclick="addProduct('${p.id}')" aria-label="Add ${name}">+</button></div></article>`;
   }).join(""):`<div class="empty">ఈ వర్గంలో సరుకులు లేవు</div>`;
 }
@@ -92,10 +100,14 @@ function setBarQuantity(id,value){
   const p=products.find(x=>x.id===id);if(!p)return;
   const cfg=quantityConfig(p),q=Math.min(cfg.max,Math.max(cfg.min,Number(value)));
   selected[id]=q;
+  const fill=Math.max(0,Math.min(100,(q/cfg.max)*100));
   const card=[...document.querySelectorAll(".product")].find(el=>el.querySelector(`[onclick*="addProduct('${id}')"]`));
   if(card){
+    const range=card.querySelector(".quantity-range");if(range)range.style.setProperty("--fill",fill+"%");
     const entry=card.querySelector(".quantity-entry input");if(entry)entry.value=q;
-    const readout=card.querySelector(".quantity-value");if(readout)readout.textContent=`${formatQuantity(q,p)} · adjust in ${/^l$/i.test(p.unit)?"250 ml":"50 g"} steps`;
+    const status=card.querySelector(`#quantity-status-${id}`);if(status)status.textContent=formatQuantity(q,p);
+    const readout=card.querySelector(`#quantity-readout-${id}`);if(readout)readout.textContent=formatQuantity(q,p);
+    const percent=card.querySelector(`#quantity-percent-${id}`);if(percent)percent.textContent=Math.round(fill)+"%";
     const price=card.querySelector(".product-price strong");if(price)price.textContent=money(Math.round(productPrice(p,q)));
   }
 }
