@@ -153,6 +153,9 @@ alter table public.payment_transactions enable row level security;
 drop policy if exists "Users read own profile" on public.profiles;
 create policy "Users read own profile" on public.profiles for select to authenticated using (id=auth.uid() or public.is_admin());
 
+drop policy if exists "Users insert own profile" on public.profiles;
+create policy "Users insert own profile" on public.profiles for insert to authenticated with check (id=auth.uid());
+
 drop policy if exists "Users update own profile" on public.profiles;
 create policy "Users update own profile" on public.profiles for update to authenticated using (id=auth.uid()) with check (id=auth.uid());
 

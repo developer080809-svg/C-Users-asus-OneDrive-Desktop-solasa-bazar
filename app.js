@@ -339,56 +339,59 @@ function updateAccountButton(){const s=session();document.getElementById("accoun
 document.getElementById("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const identity=document.getElementById("loginIdentity").value.trim(),password=document.getElementById("loginPassword").value;
+  const submit=document.querySelector(".login-submit");
+  const resetSubmit=()=>{
+    submit.disabled=false;submit.removeAttribute("aria-busy");
+    submit.textContent=loginRole==="admin"?"Admin Login":customerAuthMode==="create"?"Create Account":"Login";
+  };
   if(password.length<6){toast("Password కనీసం 6 characters ఉండాలి");return}
   if(!window.solasaSupabase){toast("Supabase configuration లేదు");return}
-  const submit=document.querySelector(".login-submit");
   submit.disabled=true;
   submit.setAttribute("aria-busy","true");
   submit.textContent="Please wait...";
   let credentials;
   if(loginRole==="admin"){
-    if(!identity.includes("@")){toast("Admin email ఇవ్వండి");return}
+    if(!identity.includes("@")){resetSubmit();toast("Admin email ఇవ్వండి");return}
     credentials={email:identity,password};
   }else{
-    if(!/^\d{10}$/.test(identity)){toast("10 అంకెల మొబైల్ నెంబర్ ఇవ్వండి");return}
-    credentials={email:`91${identity}@solasa-bazar.app`,password};
+    if(!/^\d{10}$/.test(identity)){resetSubmit();toast("10 అంకెల మొబైల్ నెంబర్ ఇవ్వండి");return}
+    credentials={phone:`+91${identity}`,password};
   }
   let data,error;
   if(loginRole==="customer"&&customerAuthMode==="create"){
     const name=document.getElementById("customerName").value.trim();
     const address=document.getElementById("customerAddress").value.trim();
-    if(!name||!address){
-      submit.disabled=false;submit.removeAttribute("aria-busy");submit.textContent="Create Account";
-      toast("పేరు మరియు చిరునామా ఇవ్వండి");return;
-    }
+    if(!name||!address){resetSubmit();toast("పేరు మరియు చిరునామా ఇవ్వండి");return}
     try{
       const signUp=await window.solasaSupabase.auth.signUp({...credentials,options:{data:{phone:"+91"+identity,name,address}}});
       data=signUp.data;error=signUp.error;
-      if(!error&&!signUp.data?.session)toast("Account create అయింది; email confirmation/status check చేయండి");
+      if(!error&&!signUp.data?.session&&signUp.data?.user){
+        resetSubmit();
+        toast("Phone confirmation enabled. OTP-free mode requires Phone confirmation off in Supabase.");
+        return;
+      }
     }catch(authError){
-      submit.disabled=false;submit.removeAttribute("aria-busy");submit.textContent="Create Account";
-      toast(authError?.message||"Account create failed");return;
+      resetSubmit();toast(authError?.message||"Account create failed");return;
     }
   }else{
     try{
       const signIn=await window.solasaSupabase.auth.signInWithPassword(credentials);
       data=signIn.data;error=signIn.error;
     }catch(authError){
-      submit.disabled=false;submit.removeAttribute("aria-busy");submit.textContent=loginRole==="admin"?"Admin Login":"Login";
-      toast(authError?.message||"Login failed");return;
+      resetSubmit();toast(authError?.message||"Login failed");return;
     }
   }
-  submit.disabled=false;
-  submit.removeAttribute("aria-busy");
-  submit.textContent=loginRole==="admin"?"Admin Login":customerAuthMode==="create"?"Create Account":"Login";
+  resetSubmit();
   if(error){toast(error.message);return}
   const user=data?.user||data?.session?.user;
   if(!user){toast("Email confirmation కావచ్చు");return}
   if(loginRole==="customer"&&customerAuthMode==="create"){
     const name=document.getElementById("customerName").value.trim();
     const address=document.getElementById("customerAddress").value.trim();
-    await window.solasaSupabase.from("profiles").upsert({id:user.id,name,phone:"+91"+identity,address},{onConflict:"id"});
-    await window.solasaSupabase.from("addresses").insert({user_id:user.id,label:"Home",address,phone:"+91"+identity,is_default:true});
+    const profileResult=await window.solasaSupabase.from("profiles").upsert({id:user.id,name,phone:"+91"+identity,address},{onConflict:"id"});
+    if(profileResult.error)console.warn("Profile save failed",profileResult.error);
+    const addressResult=await window.solasaSupabase.from("addresses").insert({user_id:user.id,label:"Home",address,phone:"+91"+identity,is_default:true});
+    if(addressResult.error)console.warn("Address save failed",addressResult.error);
   }
   let role="customer";
   const roleResult=await window.solasaSupabase.rpc("is_admin");
