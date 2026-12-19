@@ -7,17 +7,20 @@
   <meta name="description" content="Solasa Bazar monthly village grocery delivery">
   <title>సోలస బజార్</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon.png">
   <link rel="stylesheet" href="styles.css?v=7">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="supabase-config.js"></script>
 </head>
 <body>
   <div id="app">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-mark">సో</div>
+        <div class="brand-mark"><img src="icons/app-logo.png" alt="Solasa Bazar logo"></div>
         <div>
-          <strong>సోలస బజార్</strong>
-          <small>మీ గ్రామీణ నెలసరి అంగడి</small>
+          <strong data-i18n="brand">సోలస బజార్</strong>
+          <small data-i18n="tagline">మీ గ్రామీణ నెలసరి అంగడి</small>
         </div>
       </div>
       <div class="header-actions">
@@ -29,53 +32,53 @@
     <main>
       <section class="page active" id="shopPage">
         <div class="hero">
-          <p class="eyebrow">నేరుగా మీ ఇంటికే</p>
-          <h1>నెలసరి సరుకులు<br>పట్టణ ధరలకే</h1>
+          <p class="eyebrow" data-i18n="heroEyebrow">నేరుగా మీ ఇంటికే</p>
+          <h1 data-i18n="heroTitle">నెలసరి సరుకులు<br>పట్టణ ధరలకే</h1>
           <button class="phone-link" id="heroCall" type="button">📞 7780216988</button>
         </div>
 
         <section class="section">
           <div class="section-heading">
-            <div><p class="eyebrow">మొత్తం కుటుంబం కోసం</p><h2>నెలసరి కిట్స్</h2></div>
+            <div><p class="eyebrow" data-i18n="kitEyebrow">మొత్తం కుటుంబం కోసం</p><h2 data-i18n="kitsTitle">నెలసరి కిట్స్</h2></div>
           </div>
           <div class="kit-grid" id="kits"></div>
         </section>
 
         <section class="repeat-card">
           <div class="repeat-icon">↻</div>
-          <div><strong>గత నెల ఆర్డర్ మళ్లీ?</strong><small>మీ 2025 కటకల జాబితాను గుర్తుంచుకున్నాం</small></div>
-          <button id="repeatOrder" type="button">మళ్లీ ఆర్డర్</button>
+          <div><strong data-i18n="repeatTitle">గత నెల ఆర్డర్ మళ్లీ?</strong><small data-i18n="repeatText">మీ గత కటకల జాబితాను గుర్తుంచుకున్నాం</small></div>
+          <button id="repeatOrder" type="button" data-i18n="repeatButton">మళ్లీ ఆర్డర్</button>
         </section>
 
         <section class="section">
-          <div class="section-heading"><h2>సరుకులు</h2></div>
+          <div class="section-heading"><h2 data-i18n="productsTitle">సరుకులు</h2></div>
           <div class="categories" id="categories"></div>
           <div class="product-grid" id="products"></div>
         </section>
 
         <section class="phone-order">
-          <strong>ఫోన్లో చెప్పాలనుకుంటున్నారా?</strong>
-          <p>సరుకుల లిస్ట్ ఫోటో పంపండి లేదా నేరుగా కాల్ చేయండి.</p>
+          <strong data-i18n="phoneTitle">ఫోన్లో చెప్పాలనుకుంటున్నారా?</strong>
+          <p data-i18n="phoneText">సరుకుల లిస్ట్ ఫోటో పంపండి లేదా నేరుగా కాల్ చేయండి.</p>
           <div>
             <a href="https://wa.me/917780216988" target="_blank" rel="noreferrer">WhatsApp</a>
-            <a href="tel:+917780216988">కాల్ చేయండి</a>
+            <a href="tel:+917780216988" data-i18n="call">కాల్ చేయండి</a>
           </div>
         </section>
       </section>
 
       <section class="page" id="cartPage">
-        <div class="page-title"><p class="eyebrow">మీ ఎంపికలు</p><h1>కార్ట్</h1></div>
+        <div class="page-title"><p class="eyebrow" data-i18n="cartEyebrow">మీ ఎంపికలు</p><h1 data-i18n="cartTitle">కార్ట్</h1></div>
         <div id="cartItems"></div>
         <div class="cart-summary" id="cartSummary"></div>
       </section>
 
       <section class="page" id="ordersPage">
-        <div class="page-title"><p class="eyebrow">చరిత్ర & బిల్లులు</p><h1>నా ఆర్డర్లు</h1></div>
+        <div class="page-title"><p class="eyebrow" data-i18n="ordersEyebrow">చరిత్ర & బిల్లులు</p><h1 data-i18n="ordersTitle">నా ఆర్డర్లు</h1></div>
         <div id="ordersList"></div>
       </section>
 
       <section class="page" id="accountPage">
-        <div class="page-title"><p class="eyebrow">సోలస బజార్</p><h1>నా ఖాతా</h1></div>
+        <div class="page-title"><p class="eyebrow">సోలస బజార్</p><h1 data-i18n="accountTitle">నా ఖాతా</h1></div>
         <div id="accountContent"></div>
       </section>
 
@@ -85,10 +88,11 @@
           <button id="adminLogout" type="button">లాగౌట్</button>
         </div>
         <div class="admin-tabs" id="adminTabs">
-          <button class="active" data-admin-tab="dashboard" type="button">డాష్‌బోర్డ్</button>
-          <button data-admin-tab="products" type="button">సరుకులు</button>
-          <button data-admin-tab="orders" type="button">ఆర్డర్లు</button>
-          <button data-admin-tab="payments" type="button">చెల్లింపులు</button>
+          <button class="active" data-admin-tab="dashboard" type="button" data-i18n-admin="dashboard">డాష్‌బోర్డ్</button>
+          <button data-admin-tab="products" type="button" data-i18n-admin="products">సరుకులు</button>
+          <button data-admin-tab="kits" type="button" data-i18n-admin="kits">కిట్స్</button>
+          <button data-admin-tab="orders" type="button" data-i18n-admin="orders">ఆర్డర్లు</button>
+          <button data-admin-tab="payments" type="button" data-i18n-admin="payments">చెల్లింపులు</button>
         </div>
         <div class="admin-content" id="adminContent"></div>
       </section>
@@ -107,18 +111,28 @@
       <div class="login-brand">సో</div>
       <h2 id="loginTitle">సోలస బజార్ లాగిన్</h2>
       <p>కస్టమర్ లేదా అడ్మిన్‌ను ఎంచుకోండి</p>
-      <div class="role-tabs">
+      <div class="role-tabs" id="roleTabs">
         <button class="active" data-role="customer" type="button">కస్టమర్</button>
         <button data-role="admin" type="button">అడ్మిన్</button>
       </div>
+      <div class="role-tabs customer-auth-tabs" id="customerAuthTabs">
+        <button class="active" data-auth-mode="login" type="button">Login</button>
+        <button data-auth-mode="create" type="button">Create Account</button>
+      </div>
       <form id="loginForm">
+        <div class="customer-create-fields" id="customerCreateFields" hidden>
+          <label>పేరు / Name</label>
+          <input id="customerName" autocomplete="name">
+          <label>చిరునామా / Address</label>
+          <input id="customerAddress" autocomplete="street-address">
+        </div>
         <label id="loginIdentityLabel">మొబైల్ నెంబర్</label>
         <input id="loginIdentity" required inputmode="tel" autocomplete="username" placeholder="9876543210">
         <label id="loginPasswordLabel" class="optional-password">పాస్‌వర్డ్</label>
         <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Customer demo">
         <button class="login-submit" type="submit">లాగిన్ / కొనసాగించండి</button>
       </form>
-      <small class="demo-note">Admin login: Account name <strong>admin</strong> · Password <strong>M@he$h#050908</strong></small>
+      <small class="demo-note">Admin login uses email and password.</small>
     </div>
   </div>
   <div class="toast" id="toast" role="status"></div>
